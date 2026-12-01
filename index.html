@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404: Ratón no Encontrado</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+    :root {
+      --bg-outer: #161c2e;
+      --frame-border: #28334f;
+      --surface: #ffffff;
+      --surface-soft: #f3f6fc;
+      --ink: #28334f;
+      --muted: #5b688a;
+      --accent: #8fa0cf;
+      --accent-strong: #6b7fb8;
+      --ok: #2e8b57;
+      --warn: #c97a16;
+      --err: #c93b4b;
+    }
+
+    /* Temas coherentes por misión */
+    body[data-theme="espacio"] {
+      --bg-outer: #12182b;
+      --accent: #8fa0cf;
+      --accent-strong: #6579b5;
+    }
+    body[data-theme="recuerdos"] {
+      --bg-outer: #261b29;
+      --accent: #cfa0c4;
+      --accent-strong: #ad77a1;
+    }
+    body[data-theme="rescate"] {
+      --bg-outer: #152629;
+      --accent: #86c4be;
+      --accent-strong: #57a39c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      transition: background-color 0.25s ease;
+    }
+
+    .device-frame {
+      width: 100%;
+      max-width: 420px;
+      min-height: 760px;
+      max-height: 880px;
+      background: var(--surface);
+      border: 8px solid var(--frame-border);
+      border-radius: 38px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .top-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 3px solid var(--frame-border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .top-hud.visible {
+      display: flex;
+    }
+
+    .hud-pill {
+      background: #fff;
+      border: 2.5px solid var(--frame-border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      padding: 8px 16px 0;
+      display: none;
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 12px;
+      width: 100%;
+      background: var(--surface-soft);
+      border: 2.5px solid var(--frame-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-strong);
+      transition: width 0.25s ease;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 18px 20px 22px;
+      overflow-y: auto;
+      gap: 14px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .scene-box {
+      width: 100%;
+      height: 210px;
+      border: 3px solid var(--frame-border);
+      border-radius: 22px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .scene-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scene-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #eef2fb,
+        #eef2fb 10px,
+        #e2e8f7 10px,
+        #e2e8f7 20px
+      );
+      color: var(--ink);
+    }
+
+    .scene-fallback.show {
+      display: flex;
+    }
+
+    .scene-fallback strong {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .scene-fallback span {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    h1, h2 {
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    h1 {
+      font-size: 26px;
+    }
+
+    h2 {
+      font-size: 21px;
+    }
+
+    p.lead {
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .card {
+      border: 3px solid var(--frame-border);
+      border-radius: 20px;
+      background: var(--surface-soft);
+      padding: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 3px solid var(--frame-border);
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .error-msg {
+      color: var(--err);
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: 3px solid var(--frame-border);
+      border-radius: 20px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--frame-border);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-strong);
+      color: #fff;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--frame-border);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .feedback-banner {
+      border: 2.5px solid var(--frame-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    .feedback-banner.ok {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: #edf9f2;
+    }
+
+    .feedback-banner.err {
+      border-color: var(--err);
+      color: var(--err);
+      background: #fdeef0;
+    }
+
+    .mistake-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .mistake-item {
+      border: 2px solid var(--frame-border);
+      border-radius: 14px;
+      background: #fff;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+  </style>
+</head>
+<body data-theme="espacio">
+  <div class="device-frame">
+    <!-- HUD superior unificado -->
+    <header class="top-hud" id="topHud">
+      <span class="hud-pill" id="hudPlayer">Jugador: ---</span>
+      <span class="hud-pill" id="hudLives">Vidas: ♥♥♥ (0/3)</span>
+      <span class="hud-pill" id="hudTheme">Tema: ---</span>
+    </header>
+
+    <!-- Barra de progreso unificada -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Progreso</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- 1. PANTALLA DE INICIO -->
+    <section class="screen active" id="scr-inicio">
+      <div class="scene-box">
+        <img id="img-inicio" alt="Portada espacial de 404: Ratón no Encontrado" />
+        <div class="scene-fallback" id="fb-inicio"></div>
+      </div>
+      <h1>404: Ratón no Encontrado</h1>
+      <p class="lead">Ayuda a localizar al ratón perdido resolviendo desafíos matemáticos y superando cada escena.</p>
+      <div class="spacer"></div>
+      <button class="btn" onclick="goTo('scr-nombre')">Comenzar aventura</button>
+    </section>
+
+    <!-- 2. INGRESO DE NOMBRE DE USUARIO -->
+    <section class="screen" id="scr-nombre">
+      <h2>Registro de jugador</h2>
+      <p class="lead">Escribe tu nombre para guardar tu sesión en esta partida.</p>
+      <div class="card">
+        <label for="inputUsername">Nombre de usuario</label>
+        <input type="text" id="inputUsername" maxlength="20" placeholder="Ej. Danna" autocomplete="off" />
+        <div class="error-msg" id="usernameError"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="submitUsername()">Continuar al menú</button>
+      <button class="btn btn-secondary" onclick="goTo('scr-inicio')">Volver al inicio</button>
+    </section>
+
+    <!-- 3. MENÚ DE TEMAS -->
+    <section class="screen" id="scr-temas">
+      <h2>Menú de temas</h2>
+      <p class="lead">Elige el capítulo que deseas jugar. Cada tema tiene 3 vidas (máx. 3 errores).</p>
+      <button class="btn" onclick="selectTheme('espacio')">
+        1. Sector Espacial — Suma y Resta
+      </button>
+      <button class="btn" onclick="selectTheme('recuerdos')">
+        2. Archivo de Recuerdos — Multiplicación
+      </button>
+      <button class="btn" onclick="selectTheme('rescate')">
+        3. Señal de Rescate — Lógica y División
+      </button>
+      <div class="spacer"></div>
+      <button class="btn btn-secondary" onclick="goTo('scr-nombre')">Cambiar nombre</button>
+    </section>
+
+    <!-- 4. HISTORIA PASO A PASO -->
+    <section class="screen" id="scr-historia">
+      <div class="scene-box">
+        <img id="img-historia" alt="Escena de historia" />
+        <div class="scene-fallback" id="fb-historia"></div>
+      </div>
+      <h2 id="storyTitle">Escena</h2>
+      <div class="card">
+        <p class="lead" id="storyText" style="color: var(--ink);"></p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="btnNextStory" onclick="advanceStory()">Siguiente escena</button>
+      <button class="btn btn-secondary" onclick="goTo('scr-temas')">Volver al menú de temas</button>
+    </section>
+
+    <!-- 5. INICIO DE MISIÓN -->
+    <section class="screen" id="scr-mision">
+      <div class="scene-box">
+        <img id="img-mision" alt="Preparación de misión" />
+        <div class="scene-fallback" id="fb-mision"></div>
+      </div>
+      <h2>Inicio de misión</h2>
+      <div class="card">
+        <p class="lead" id="missionSummary" style="color: var(--ink);"></p>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="startMission()">¡Iniciar desafíos!</button>
+      <button class="btn btn-secondary" onclick="goTo('scr-temas')">Elegir otro tema</button>
+    </section>
+
+    <!-- 6. DESAFÍOS MATEMÁTICOS -->
+    <section class="screen" id="scr-desafio">
+      <div class="scene-box">
+        <img id="img-desafio" alt="Escena del desafío matemático" />
+        <div class="scene-fallback" id="fb-desafio"></div>
+      </div>
+      <div class="card">
+        <p class="lead" style="font-size: 12px; margin-bottom: 4px;" id="qCounter">Pregunta 1 de 4</p>
+        <h2 id="questionText">¿Cuánto es?</h2>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-banner" id="feedbackBanner">Selecciona una respuesta</div>
+    </section>
+
+    <!-- 7. PANTALLA FINAL -->
+    <section class="screen" id="scr-final">
+      <div class="scene-box">
+        <img id="img-final" alt="Resultado final de la misión" />
+        <div class="scene-fallback" id="fb-final"></div>
+      </div>
+      <h2 id="finalTitle">Resultado</h2>
+      <p class="lead" id="finalSummary"></p>
+
+      <div class="card">
+        <label>Historial de errores cometidos</label>
+        <div class="mistake-list" id="mistakeList"></div>
+      </div>
+
+      <button class="btn" onclick="retryTheme()">Reintentar misión</button>
+      <button class="btn btn-secondary" onclick="goTo('scr-temas')">Cambiar de tema</button>
+      <button class="btn btn-secondary" onclick="backToMainMenu()">Volver al menú principal</button>
+    </section>
+  </div>
+
+  <script>
+    // Rutas exactas requeridas dentro de img/
+    const ASSETS = {
+      portada: 'img/01_portada_espacio.jpg',
+      recuerdoAmistad: 'img/02_recuerdo_amistad.jpg',
+      llamada: 'img/03_escena_llamada.jpg',
+      reto: 'img/04_escena_reto.jpg',
+      recuerdoTriste: 'img/05_recuerdo_triste.jpg',
+      acierto: 'img/06_acierto.jpg',
+      misionFallida: 'img/07_mision_fallida.jpg',
+      victoria: 'img/08_victoria.jpg'
+    };
+
+    // Parámetros unificados de vidas y errores
+    const MAX_LIVES = 3;
+    const MAX_ERRORS = 3;
+
+    const THEMES = {
+      espacio: {
+        name: 'Sector Espacial',
+        cssTheme: 'espacio',
+        story: [
+          { title: 'Error 404 en órbita', text: 'El ratón desapareció tras un fallo en el radar del Sector Espacial.', img: ASSETS.portada },
+          { title: 'Última transmisión', text: 'Se detectó una llamada débil cerca de los anillos de datos.', img: ASSETS.llamada },
+          { title: 'Recuerdo compartido', text: 'Antes de perder señal, recordaron su última travesía juntos.', img: ASSETS.recuerdoAmistad }
+        ],
+        missionImg: ASSETS.reto,
+        missionText: 'Resuelve los 4 cálculos del Sector Espacial. Tienes 3 vidas (máximo 3 errores).',
+        questions: [
+          { q: '14 + 9 = ?', opts: ['21', '23', '24', '19'], ans: '23', img: ASSETS.reto },
+          { q: '32 - 15 = ?', opts: ['17', '18', '15', '27'], ans: '17', img: ASSETS.reto },
+          { q: '25 + 18 = ?', opts: ['42', '43', '33', '45'], ans: '43', img: ASSETS.reto },
+          { q: '50 - 24 = ?', opts: ['24', '28', '26', '16'], ans: '26', img: ASSETS.reto }
+        ]
+      },
+      recuerdos: {
+        name: 'Archivo de Recuerdos',
+        cssTheme: 'recuerdos',
+        story: [
+          { title: 'Memoria fragmentada', text: 'Una pista aparece en el Archivo de Recuerdos tras un ruido estático.', img: ASSETS.recuerdoTriste },
+          { title: 'Llamada codificada', text: 'El eco de la llamada repite coordenadas numéricas.', img: ASSETS.llamada },
+          { title: 'Vínculo intacto', text: 'Revivir el recuerdo de amistad ayuda a enfocar la búsqueda.', img: ASSETS.recuerdoAmistad }
+        ],
+        missionImg: ASSETS.reto,
+        missionText: 'Completa los 4 retos de multiplicación para desbloquear el archivo. Tienes 3 vidas.',
+        questions: [
+          { q: '6 × 4 = ?', opts: ['20', '24', '28', '18'], ans: '24', img: ASSETS.reto },
+          { q: '7 × 3 = ?', opts: ['21', '24', '18', '14'], ans: '21', img: ASSETS.reto },
+          { q: '8 × 5 = ?', opts: ['35', '45', '40', '30'], ans: '40', img: ASSETS.reto },
+          { q: '9 × 2 = ?', opts: ['16', '20', '18', '12'], ans: '18', img: ASSETS.reto }
+        ]
+      },
+      rescate: {
+        name: 'Señal de Rescate',
+        cssTheme: 'rescate',
+        story: [
+          { title: 'Frecuencia activa', text: '¡Se capta una señal de rescate con el código 404!', img: ASSETS.llamada },
+          { title: 'Camino despejado', text: 'Las huellas en el mapa coinciden con el recuerdo de amistad.', img: ASSETS.recuerdoAmistad },
+          { title: 'Umbral final', text: 'Un último filtro matemático separa al equipo del ratón.', img: ASSETS.portada }
+        ],
+        missionImg: ASSETS.reto,
+        missionText: 'Supera los 4 desafíos finales de división y lógica. Tienes 3 vidas (máximo 3 errores).',
+        questions: [
+          { q: '24 ÷ 4 = ?', opts: ['5', '6', '8', '4'], ans: '6', img: ASSETS.reto },
+          { q: '18 ÷ 3 = ?', opts: ['6', '9', '3', '7'], ans: '6', img: ASSETS.reto },
+          { q: '30 ÷ 5 = ?', opts: ['5', '7', '6', '8'], ans: '6', img: ASSETS.reto },
+          { q: '16 + 14 ÷ 2 = ?', opts: ['15', '23', '30', '20'], ans: '23', img: ASSETS.reto }
+        ]
+      }
+    };
+
+    const state = {
+      username: 'Danna',
+      themeKey: 'espacio',
+      storyIdx: 0,
+      qIdx: 0,
+      lives: MAX_LIVES,
+      errors: 0,
+      mistakes: [],
+      locked: false
+    };
+
+    // Respaldo visual limpio mediante onerror
+    function setSceneImage(imgId, fallbackId, src, labelText) {
+      const img = document.getElementById(imgId);
+      const fb = document.getElementById(fallbackId);
+      fb.classList.remove('show');
+      fb.innerHTML = `<strong>Respaldo visual activo</strong><span>Archivo no disponible: ${src} (${labelText})</span>`;
+      img.onerror = () => {
+        img.style.display = 'none';
+        fb.classList.add('show');
+      };
+      img.onload = () => {
+        img.style.display = 'block';
+        fb.classList.remove('show');
+      };
+      img.style.display = 'block';
+      img.src = src;
+    }
+
+    function updateHud(progressPct = null, label = '') {
+      const theme = THEMES[state.themeKey];
+      document.body.setAttribute('data-theme', theme.cssTheme);
+
+      const hud = document.getElementById('topHud');
+      const showHud = !['scr-inicio', 'scr-nombre'].includes(getCurrentScreenId());
+      hud.classList.toggle('visible', showHud);
+
+      document.getElementById('hudPlayer').textContent = `Jugador: ${state.username}`;
+      const hearts = '♥'.repeat(Math.max(0, state.lives)) + '♡'.repeat(Math.max(0, MAX_LIVES - state.lives));
+      document.getElementById('hudLives').textContent = `Vidas: ${hearts} (${state.errors}/${MAX_ERRORS})`;
+      document.getElementById('hudTheme').textContent = `Tema: ${theme.name}`;
+
+      const pWrap = document.getElementById('progressWrap');
+      if (progressPct !== null) {
+        pWrap.classList.add('visible');
+        const clamped = Math.max(0, Math.min(100, Math.round(progressPct)));
+        document.getElementById('progressFill').style.width = `${clamped}%`;
+        document.getElementById('progressPct').textContent = `${clamped}%`;
+        document.getElementById('progressLabel').textContent = label;
+      } else {
+        pWrap.classList.remove('visible');
+      }
+    }
+
+    function getCurrentScreenId() {
+      const active = document.querySelector('.screen.active');
+      return active ? active.id : 'scr-inicio';
+    }
+
+    function goTo(screenId) {
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      if (screenId === 'scr-inicio') {
+        setSceneImage('img-inicio', 'fb-inicio', ASSETS.portada, 'Portada');
+        updateHud(null);
+      } else if (screenId === 'scr-nombre') {
+        document.getElementById('inputUsername').value = state.username;
+        document.getElementById('usernameError').textContent = '';
+        updateHud(null);
+      } else if (screenId === 'scr-temas') {
+        updateHud(0, 'Selecciona un tema');
+      } else if (screenId === 'scr-historia') {
+        renderStory();
+      } else if (screenId === 'scr-mision') {
+        renderMissionStart();
+      } else if (screenId === 'scr-desafio') {
+        renderQuestion();
+      } else if (screenId === 'scr-final') {
+        renderFinal();
+      }
+    }
+
+    function submitUsername() {
+      const raw = document.getElementById('inputUsername').value.trim();
+      const errEl = document.getElementById('usernameError');
+      if (!raw) {
+        errEl.textContent = 'Por favor ingresa un nombre de usuario.';
+        return;
+      }
+      state.username = raw;
+      errEl.textContent = '';
+      goTo('scr-temas');
+    }
+
+    function selectTheme(key) {
+      if (!THEMES[key]) return;
+      state.themeKey = key;
+      state.storyIdx = 0;
+      goTo('scr-historia');
+    }
+
+    function renderStory() {
+      const storyArr = THEMES[state.themeKey].story;
+      const step = storyArr[state.storyIdx];
+      setSceneImage('img-historia', 'fb-historia', step.img, step.title);
+      document.getElementById('storyTitle').textContent = step.title;
+      document.getElementById('storyText').textContent = step.text;
+
+      const isLast = state.storyIdx >= storyArr.length - 1;
+      document.getElementById('btnNextStory').textContent = isLast
+        ? 'Ir a inicio de misión'
+        : 'Siguiente escena';
+
+      const pct = ((state.storyIdx + 1) / storyArr.length) * 100;
+      updateHud(pct, `Historia (${state.storyIdx + 1}/${storyArr.length})`);
+    }
+
+    function advanceStory() {
+      const storyArr = THEMES[state.themeKey].story;
+      if (state.storyIdx < storyArr.length - 1) {
+        state.storyIdx += 1;
+        renderStory();
+      } else {
+        goTo('scr-mision');
+      }
+    }
+
+    function renderMissionStart() {
+      const theme = THEMES[state.themeKey];
+      state.lives = MAX_LIVES;
+      state.errors = 0;
+      state.qIdx = 0;
+      state.mistakes = [];
+      state.locked = false;
+
+      setSceneImage('img-mision', 'fb-mision', theme.missionImg, 'Inicio de misión');
+      document.getElementById('missionSummary').textContent = theme.missionText;
+      updateHud(0, 'Misión lista');
+    }
+
+    function startMission() {
+      state.lives = MAX_LIVES;
+      state.errors = 0;
+      state.qIdx = 0;
+      state.mistakes = [];
+      state.locked = false;
+      goTo('scr-desafio');
+    }
+
+    function renderQuestion() {
+      const theme = THEMES[state.themeKey];
+      const item = theme.questions[state.qIdx];
+      state.locked = false;
+
+      setSceneImage('img-desafio', 'fb-desafio', item.img, `Pregunta ${state.qIdx + 1}`);
+      document.getElementById('qCounter').textContent = `Pregunta ${state.qIdx + 1} de ${theme.questions.length}`;
+      document.getElementById('questionText').textContent = item.q;
+
+      const banner = document.getElementById('feedbackBanner');
+      banner.className = 'feedback-banner';
+      banner.textContent = 'Elige la respuesta correcta';
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      item.opts.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = opt;
+        btn.onclick = () => handleAnswer(opt, item.ans, item.q);
+        grid.appendChild(btn);
+      });
+
+      const pct = (state.qIdx / theme.questions.length) * 100;
+      updateHud(pct, `Desafío (${state.qIdx + 1}/${theme.questions.length})`);
+    }
+
+    function handleAnswer(selected, correct, questionLabel) {
+      if (state.locked) return;
+      state.locked = true;
+
+      const theme = THEMES[state.themeKey];
+      const banner = document.getElementById('feedbackBanner');
+
+      if (selected === correct) {
+        setSceneImage('img-desafio', 'fb-desafio', ASSETS.acierto, '¡Acierto!');
+        banner.className = 'feedback-banner ok';
+        banner.textContent = '¡Respuesta correcta!';
+        updateHud(((state.qIdx + 1) / theme.questions.length) * 100, 'Avanzando...');
+
+        setTimeout(() => {
+          state.qIdx += 1;
+          if (state.qIdx < theme.questions.length) {
+            renderQuestion();
+          } else {
+            goTo('scr-final');
+          }
+        }, 700);
+      } else {
+        state.errors += 1;
+        state.lives = Math.max(0, MAX_LIVES - state.errors);
+        state.mistakes.push({
+          question: questionLabel,
+          chosen: selected,
+          expected: correct
+        });
+
+        setSceneImage('img-desafio', 'fb-desafio', ASSETS.recuerdoTriste, 'Error en cálculo');
+        banner.className = 'feedback-banner err';
+        banner.textContent = `Incorrecto. Respuesta correcta: ${correct}`;
+        updateHud((state.qIdx / theme.questions.length) * 100, 'Error registrado');
+
+        setTimeout(() => {
+          if (state.lives <= 0 || state.errors >= MAX_ERRORS) {
+            goTo('scr-final');
+          } else {
+            state.qIdx += 1;
+            if (state.qIdx < theme.questions.length) {
+              renderQuestion();
+            } else {
+              goTo('scr-final');
+            }
+          }
+        }, 950);
+      }
+    }
+
+    function renderFinal() {
+      const theme = THEMES[state.themeKey];
+      const won = state.lives > 0 && state.errors < MAX_ERRORS && state.qIdx >= theme.questions.length;
+
+      setSceneImage(
+        'img-final',
+        'fb-final',
+        won ? ASSETS.victoria : ASSETS.misionFallida,
+        won ? 'Victoria' : 'Misión fallida'
+      );
+
+      document.getElementById('finalTitle').textContent = won
+        ? '¡Misión cumplida!'
+        : 'Misión fallida';
+
+      document.getElementById('finalSummary').textContent = won
+        ? `${state.username}, completaste "${theme.name}" con ${state.lives} vida(s) restante(s) y ${state.errors} error(es).`
+        : `${state.username}, agotaste tus vidas (${state.errors}/${MAX_ERRORS} errores) en "${theme.name}".`;
+
+      const list = document.getElementById('mistakeList');
+      list.innerHTML = '';
+
+      if (state.mistakes.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'mistake-item';
+        div.textContent = 'Sin errores cometidos en esta misión. ¡Excelente trabajo!';
+        list.appendChild(div);
+      } else {
+        state.mistakes.forEach((m, idx) => {
+          const div = document.createElement('div');
+          div.className = 'mistake-item';
+          div.innerHTML = `<strong>#${idx + 1} ${m.question}</strong><br>Tu respuesta: <b>${m.chosen}</b> | Correcta: <b>${m.expected}</b>`;
+          list.appendChild(div);
+        });
+      }
+
+      updateHud(100, 'Finalizado');
+    }
+
+    function retryTheme() {
+      renderMissionStart();
+      goTo('scr-mision');
+    }
+
+    function backToMainMenu() {
+      goTo('scr-inicio');
+    }
+
+    // Inicialización
+    setSceneImage('img-inicio', 'fb-inicio', ASSETS.portada, 'Portada');
+  </script>
+</body>
+</html>
